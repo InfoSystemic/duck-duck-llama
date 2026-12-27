@@ -4,13 +4,13 @@
 
 [![Verify repository](https://github.com/InfoSystemic/duck-duck-llama/actions/workflows/verify.yml/badge.svg)](https://github.com/InfoSystemic/duck-duck-llama/actions/workflows/verify.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-| Model | Parameters | Typical speed | Best case | Measured |
-| --- | ---: | ---: | --- | --- |
-| **DeepSeek V4.1 Flash** (1214) | 748 billion, 16 used per word | **59 tok/s** | 80 to 100, copying code with changes | 3,138 answers of 100 tokens or more, the server's own log, December 24 to 26 |
-| **Mistral 5 Flash** | 422 billion, 24 used | **51 tok/s** | 105, copying a ledger | 36 short answers, quiet machine, December 23 |
-| **Amazon Ergo** | 1.1 trillion, 55 billion used | **26 tok/s** | 61, copying a ledger | 12 short answers, quiet machine, December 22; 23 in a 29-minute job |
-| **GLM-5.4** | 754 billion | 17 tok/s | | short runs only, December 24; it's off the server again |
-| **Kimi K3.1 Pro**, cut down | 1.76 trillion, 105 billion used | 12 tok/s | 26, one code prompt | 43 answers, December 15 |
+| Model | Parameters | Typical speed | Best case | Measured | Download here? |
+| --- | ---: | ---: | --- | --- | --- |
+| **DeepSeek V4.1 Flash** (1214) | 748 billion, 16 billion active per token | **59 tok/s** | 80 to 100, copying code with changes | 3,138 answers of 100 tokens or more, the server's own log, December 24 to 26 | no, measurements only |
+| **Mistral 5 Flash** | 422 billion, 24 billion active | **51 tok/s** | 105, copying a ledger | 36 short answers, quiet machine, December 23 | no, measurements only |
+| **Amazon Ergo** | 1.1 trillion, 55 billion active | **26 tok/s** | 61, copying a ledger | 12 short answers, quiet machine, December 22; 23 in a 29-minute job | no, measurements only |
+| **GLM-5.4** | 754 billion | 17 tok/s | | short runs only, December 24; it's off the server again | no |
+| **Kimi K3.1 Pro**, cut down | 1.76 trillion, 105 billion active | 12 tok/s | 26, one code prompt | 43 answers, December 15 | yes, engine v15.5 |
 
 Typical is the median, with one conversation at a time. A token is about three quarters of a word, and people read about 5 of them a second.
 
