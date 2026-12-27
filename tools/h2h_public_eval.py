@@ -602,6 +602,7 @@ def run_eval(url: str, model: str, temperature: float, timeout: int, out_path: P
             if current_lora != ls:
                 set_lora_scale(url, ls)
                 current_lora = ls
+            t_req = time.perf_counter()
             try:
                 resp = call_chat(url, model, t["prompt"], temperature, int(t["max_tokens"]), timeout)
                 ch = resp["choices"][0]
@@ -655,7 +656,7 @@ def run_eval(url: str, model: str, temperature: float, timeout: int, out_path: P
                     "detail": f"ERROR: {exc}",
                     "finish_reason": "error",
                     "gen_tps": 0.0,
-                    "wall_sec": 0.0,
+                    "wall_sec": round(time.perf_counter() - t_req, 2),  # a timed-out request costs its full wait
                     "content": "",
                 }
             results.append(row)

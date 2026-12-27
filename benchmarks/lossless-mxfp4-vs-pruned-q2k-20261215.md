@@ -28,7 +28,7 @@ Every model received **byte-identical prompts**, **greedy decoding (`temperature
 | **Unique Objective Wins vs. DeepSeek-1214** | — | **DeepSeek `7` – `2` Ergo** *(10 both solved)* | **DeepSeek `10` – `0` Kimi** *(7 both solved)* |
 | **Truncations / Timeouts (`out of 44`)** | **`7 / 44`** (`0` timeouts) | **`21 / 44`** (`18` truncs + `3` >900s timeouts) | **`19 / 44`** (`18` truncs + `1` >900s timeout) |
 | **Mean Eval Decode Speed** | **`27.28 tok/s`** (`49.0%` spec) | **`8.78 tok/s`** (`44.7%` spec) | **`12.75 tok/s`** (`38.2%` spec) |
-| **Total 44-Task Wall Time** | **`55.8 min`** | **`235.3 min` (`3.9 hrs`, `4.2×` slower)** | **`186.0 min` (`3.1 hrs`, `3.3×` slower)** |
+| **Total 44-Task Wall Time** | **`55.8 min`** | **`280.3 min` (`4.7 hrs`, `5.0×` slower)** | **`201.0 min` (`3.4 hrs`, `3.6×` slower)** |
 | **Cold Model Load Time (SATA DIO + NUMA repack)** | **`11.1 min`** *(+ `2.3 min` Qwen4)* | **`23.3 min`** (`1,396 s`, `617 GiB`) | **`24.5 min`** (`1,467 s`, `691 GiB`) |
 
 ---
@@ -41,13 +41,14 @@ In the cloud (unpruned `2.8T` native `MXFP4`), Moonshot's Kimi K3.1 Pro leads De
 ### 2. Lossless `DeepSeek-V4.1-Flash-1214` (16B active) beats lossless `Amazon Ergo 1.1T` (55B active) on both accuracy and speed
 Comparing the two **0%-loss native `MXFP4`** checkpoints directly:
 - **Accuracy:** DeepSeek-1214 scored **`17/40` (`42.5%`)** vs. Ergo's **`12/40` (`30.0%`)** (**`+12.5` points / `+41.7%` relative**, **`7–2`** unique wins: DeepSeek uniquely solved `simpleqa_04`, `simpleqa_12`, `supergpqa_01`, `supergpqa_02`, `supergpqa_05`, `supergpqa_08`, and `BigCodeBench/19`; Ergo uniquely solved `simpleqa_08` and `supergpqa_04`).
-- **Latency & efficiency:** Because DeepSeek activates `16B` parameters per decode token vs. Ergo's `55B`, DeepSeek ran **`3.1×` faster in tokens/sec** (`27.28` vs. `8.78 tok/s`) and **`4.2×` faster wall-clock** (`55.8 min` vs. `235.3 min`), with **`3×` fewer thinking-budget truncations** (`7/44` vs. `21/44`) — while using `~175 GiB` less RAM and supporting native BF16 vision and parallel tool calling.
+- **Latency & efficiency:** Because DeepSeek activates `16B` parameters per decode token vs. Ergo's `55B`, DeepSeek ran **`3.1×` faster in tokens/sec** (`27.28` vs. `8.78 tok/s`) and **`5.0×` faster wall-clock** (`55.8 min` vs. `280.3 min`), with **`3×` fewer thinking-budget truncations** (`7/44` vs. `21/44`) — while using `~175 GiB` less RAM and supporting native BF16 vision and parallel tool calling.
 - **Note on calibration vs. raw accuracy (SimpleQA):** On SimpleQA, DeepSeek answered aggressively (`6` correct, `2` abstained, `7` wrong -> `-6.7%` Omniscience penalty), whereas pruned Kimi abstained `7` times (`2` correct, `7` abstained, `6` wrong -> `-26.7%`). This matches the community observation that AA-Omniscience's `-1` wrong-guess penalty heavily weights abstention calibration alongside raw recall.
 
 ---
 
 ## Audit & Methodology Notes
 
+- **Wall times corrected on 2026-12-27:** the evaluation script had recorded a timed-out request as `0 s`. Ergo had three (`aime2026_hard_02`, `hmmt2026_hard_01`, `hmmt2026_hard_02`), Kimi one (`hmmt2026_hard_02`), and each waits for the full `900 s` limit. So `45 min` and `15 min` were missing: `235.3` became `280.3 min`, `186.0` became `201.0 min`. Scores and token speeds don't change, and the JSON files still hold the original records.
 - **Zero format-only false negatives:** Every row across all three JSON reports was inspected. Exactly one formatting discrepancy occurred: on `simpleqa_02` (gold `'4 years, 122 days'`), **both** DeepSeek-1214 and Ergo-MXFP4 answered `'4 years and 122 days'`. Both are credited identically above (`+1` each over raw regex scores `16/40` and `11/40`).
 - **Strict final-answer grading:** On `bbeh_05_boolean_expression`, Kimi hit `finish_reason = "length"` (`5,120` tokens, `content = ""`) mid-reasoning (`"C. I'll verify"`). Raw fallback scanning matched `C` (`8/40`); strict final-output grading requires non-empty final `content` (`7/40`). DeepSeek and Ergo both completed `bbeh_05` cleanly (`finish_reason = "stop"`).
 - **Important scope boundaries:**
