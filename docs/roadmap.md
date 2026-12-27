@@ -2,7 +2,22 @@
 
 The project's goal is to push practical, verifiable CPU and hybrid CPU+GPU inference for frontier sparse MoE models on multi-socket servers. Major milestones achieved through December 2026 (including full-checkpoint DeepSeek-V4.1-Flash at 44.7–45.0 tok/s cold / 59.2 warm and 28.5K context, 1.76T expert-pruned `Kimi-K3.1-Pro-General` at 9.4–25.6 tok/s, zero-spill `Q4_K`/`Q5_K`/`Q6_K`/`MXFP4`/`Q8_0` VNNI kernels, 10× roofline `LIGHTNING_INDEXER`, 4.7× sparse DSA `FA_GQA`, and Zero-AllReduce META TP LoRA) are documented in [Recorded results](results.md) and the [SR950 Hyper v14 case study](case-studies/sr950-hyper-v14.md).
 
-The following work remains open:
+## After the December builds
+
+| Open work | What would settle it |
+| --- | --- |
+| Somebody else repeats the numbers | v15.5 with DeepSeek V4.1 Flash on another machine with two or four sockets, reported in an [issue](https://github.com/InfoSystemic/duck-duck-llama/issues) |
+| DDR5 Xeons and AMD EPYC Genoa or Turin | a clean build, the kernel tests, then typical speed at one, two and more sockets |
+| Quality in long agent sessions | the lighter weights against the original on text that agents write, with thinking of 5,000 words and more, and a count of endless repetitions |
+| Lighter weights at the same quality | less to read per step, which is what limits the speed |
+| GLM-5.4 | the ledger test with the finished build |
+| Several conversations at once | one server slot today |
+
+What these builds are: [December 2026](december-2026.md).
+
+## From the v14 and v15 line
+
+Written in mid-December. Some of it was overtaken by the newer builds. The following work was open:
 
 | Priority | Next decisive work | Evidence required |
 | --- | --- | --- |

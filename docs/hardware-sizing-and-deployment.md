@@ -1,6 +1,8 @@
 # Multi-Socket Hardware Sizing, Deployment Patterns & Troubleshooting
 
-Although all primary benchmark figures in Duck Duck Llama were measured on an older four-socket DDR4-2400 host (4× Intel Xeon Gold 6242, 64 physical cores, 755 GiB RAM, 360–435 GB/s aggregate bandwidth, zero GPUs), **the engine architecture is hardware-agnostic across Linux NUMA systems**.
+Although all primary benchmark figures in Duck Duck Llama were measured on an older four-socket DDR4-2400 host (4× Intel Xeon Gold 6242, 64 physical cores, 755 GiB RAM, 360–435 GB/s aggregate bandwidth, zero GPUs), **the engine is written for Linux NUMA systems in general**. Measured so far: Cascade Lake Xeons with four sockets, and with two by an outside tester. DDR5 Xeons and AMD EPYC haven't been tested.
+
+**What speed to expect:** tokens kept per step × memory bandwidth ÷ gigabytes read per step is the ceiling, and the newest builds reach half to 70 % of it. Worked examples: [December 2026](december-2026.md#what-made-the-difference).
 
 If a ~7-year-old ~$5,000 four-socket DDR4 server can serve **DeepSeek-V4.1-Flash-1214 (`748B-A16B`) at 36–40.4 tok/s** and **Kimi K3.1 Pro (`1.76T`, `~105B` active) at 9.4 exact / 15–25.6 tok/s**, the same software unlocks frontier sparse-MoE serving across a wide spectrum of multi-socket servers, modern DDR5 platforms, and hybrid CPU+GPU deployments.
 
@@ -10,7 +12,7 @@ If a ~7-year-old ~$5,000 four-socket DDR4 server can serve **DeepSeek-V4.1-Flash
 
 | Hardware class | Typical specs | Memory bandwidth (aggregate) | Best-fit models & expected behavior |
 | --- | --- | --- | --- |
-| **2-socket DDR4 Xeon / EPYC** (homelab, SMB, edge server) | 2× Xeon Cascade Lake / Ice Lake or EPYC Milan; 256–512 GiB RAM (12–16 channels) | ~180–300 GB/s | **Qwen4-35B-A3B**, **Qwen3.8-Flash-Next**, **GLM-5.3-Flash**, and **DeepSeek-V4.1-Flash** (with 512 GiB RAM). Set `DEVICES=CPU-NUMA0,CPU-NUMA1` and `TENSOR_SPLIT=1,1`. Already [independently verified on a 2-socket Xeon Silver host](independent-verification.md). |
+| **2-socket DDR4 Xeon** (homelab, SMB, edge server) | 2× Xeon Cascade Lake or Ice Lake; 256–512 GiB RAM (12–16 channels). DDR4 EPYC (Rome, Milan) has no AVX-512, so the fast kernels don't run there | ~180–300 GB/s | **Qwen4-35B-A3B**, **Qwen3.8-Flash-Next**, **GLM-5.3-Flash**, and **DeepSeek-V4.1-Flash** (with 512 GiB RAM). Set `DEVICES=CPU-NUMA0,CPU-NUMA1` and `TENSOR_SPLIT=1,1`. An outside tester ran the September engine that way, with GLM-5.3-Flash on a [2-socket Xeon Silver host](independent-verification.md). |
 | **4-socket DDR4 enterprise server** (e.g. Lenovo SR950, Dell R940, HPE DL560) | 4× Xeon Cascade Lake-SP; 512 GiB–1.5 TiB RAM (24 channels) | ~360–435 GB/s (measured reference class) | Full-checkpoint **DeepSeek-V4.1-Flash-1214** (36–40.4 tok/s decode, 122–179 tok/s prefill) co-resident with **Qwen4-35B-A3B**, or standalone **1.76T Kimi K3.1 Pro** (9.4 exact / 15–25.6 tok/s) / **1.02T MiMo-V2.6-Pro** (8.8–26.9 tok/s). |
 | **Modern 2-socket DDR5 Xeon / EPYC** (Sapphire/Emerald/Granite Rapids; EPYC Genoa/Turin) | 2× 32–128 cores; 512 GiB–2 TiB DDR5 (16–24 channels); native **AVX-512 VNNI** | ~600–1,000+ GB/s | Same `CPU-NUMA` + zero-spill AVX-512 VNNI + sparse-attention stack with **1.5×–2.5× higher DRAM bandwidth** and **half the cross-socket hops** (2 sockets vs 4). Ideal for 500B–1T+ sparse MoEs at high interactive rates. |
 | **4-socket / 8-socket DDR5 enterprise server** | 4×–8× Xeon Sapphire/Emerald Rapids; 1–4+ TiB DDR5 (32–64 channels) | ~1,200–2,400+ GB/s | High-capacity multi-model co-residency, unquantized/higher-precision 1T+ checkpoints, and multi-slot concurrent serving. |

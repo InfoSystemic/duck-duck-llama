@@ -1,5 +1,7 @@
 # Engineering guide
 
+**Newest first:** [December 2026](december-2026.md) covers the builds after v15.5: speeds, quality, mistakes and dead ends for DeepSeek V4.1 Flash, Mistral 5 Flash, Amazon Ergo, GLM-5.4 and Qwen4. [Engine v15.5 in detail](engine-v15.5.md) is the published engine.
+
 This guide is the curated entry point to Duck Duck Llama. Each case study connects a concrete problem to its implementation, measured result, and remaining limits.
 
 ## Engineering case studies

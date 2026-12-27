@@ -2,6 +2,17 @@
 
 These selected results make the engineering work easy to inspect. Each row retains its own model, quantization, source stack, workload, and scope. They should not be combined into a cross-model ranking.
 
+## Newest: December 21 to 26, 2026
+
+| Model | Typical | Measured |
+| --- | ---: | --- |
+| DeepSeek V4.1 Flash 1214, v20.3 to v20.7b | 59.1 tok/s | 3,138 answers of 100 tokens or more in the server's own log |
+| Mistral 5 Flash 422B, v17 | 50.9 tok/s | 36 answers, quiet machine |
+| Amazon Ergo 1.1T | 25.9 tok/s | 12 answers, quiet machine |
+| GLM-5.4 754B | 17 tok/s | short runs with priority |
+
+How, with which weights, and at what cost in quality: [December 2026](december-2026.md). Raw rows: [benchmarks/december-2026](../benchmarks/december-2026/README.md). These builds aren't published. Everything below is v15.5 or older.
+
 ## Model measurements
 
 | Experiment | Recorded result | Interpretation and source |

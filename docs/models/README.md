@@ -4,6 +4,7 @@ Each guide separates historical model measurements, the latest prepared implemen
 
 | Model | Implementation path | Guide |
 | --- | --- | --- |
+| Mistral 5 Flash, Amazon Ergo, GLM-5.4, and the newest DeepSeek V4.1 Flash and Qwen4 builds (December 21 to 26, 2026) | rewritten engine, lighter weights; not published | [December 2026](../december-2026.md) |
 | GLM-5.3 Full | llama.cpp, GLM DSA tensor splitting, mixed runtime precision, detached MTP | [Full](glm-full.md) |
 | GLM-5.3-Flash | llama.cpp, CPU-NUMA, Q8/Q4 targets, Q8 MTP2 | [Flash](glm-flash.md) |
 | Qwen3.8-Flash-Next | llama.cpp, Q6 target, MTP and ngram experiments | [Qwen](qwen-flash-next.md) |
